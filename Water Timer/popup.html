@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contador de Água</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Amaranth:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #2196f3;
+      --blue-light: #4fc3f7;
+      --blue-shadow: rgba(33,150,243,0.5);
+      --green: #4caf50;
+      --green-light: #81c784;
+      --green-shadow: rgba(76,175,80,0.5);
+      --orange: #ff9800;
+      --orange-shadow: rgba(255,152,0,0.4);
+      --red: #ff5722;
+      --red-shadow: rgba(255,87,34,0.4);
+      --text-dark: #1e2b3c;
+      --text-mid: #555;
+      --bg-chip: #f0f0f0;
+      --bg-input: #e0e0e0;
+      --font-body: 'Fredoka', sans-serif;
+      --font-num: 'Amaranth', sans-serif;
+      --purple: #9c27b0;
+      --purple-light: #ce93d8;
+      --purple-shadow: rgba(156,39,176,0.3);
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: #fff;
+      width: 340px;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 24px;
+      gap: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Language Selector ── */
+    .lang-selector-wrapper {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+    }
+
+    .lang-selector {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      border: 2px solid #e0e0e0;
+      border-radius: 50px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+
+    .lang-selector:hover {
+      border-color: var(--purple-light);
+      box-shadow: 0 2px 8px var(--purple-shadow);
+      transform: scale(1.02);
+    }
+
+    .lang-selector .lang-icon {
+      font-size: 16px;
+    }
+
+    .lang-selector .lang-code {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .lang-selector .lang-arrow {
+      font-size: 10px;
+      transition: transform 0.2s ease;
+      color: #888;
+    }
+
+    .lang-selector.open .lang-arrow {
+      transform: rotate(180deg);
+    }
+
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      overflow: hidden;
+      min-width: 120px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .lang-selector.open + .lang-dropdown,
+    .lang-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      font-size: 13px;
+      color: var(--text-dark);
+      font-weight: 500;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .lang-option:last-child {
+      border-bottom: none;
+    }
+
+    .lang-option:hover {
+      background: #f8f9fa;
+    }
+
+    .lang-option.active {
+      background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+      color: var(--purple);
+    }
+
+    .lang-option .flag {
+      font-size: 16px;
+    }
+
+    .lang-option .lang-name {
+      flex: 1;
+    }
+
+    .lang-option .check {
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .lang-option.active .check {
+      opacity: 1;
+    }
+
+    /* ── Notification banner ── */
+    #notif-banner {
+      display: none;
+      width: 100%;
+      background: #fff3e0;
+      border: 1.5px solid #ff9800;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #e65100;
+      text-align: center;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 500;
+      transition: opacity 0.3s;
+      position: relative;
+      z-index: 200;
+    }
+    #notif-banner:hover { background: #ffe0b2; }
+
+    /* ── Timer fired alert ── */
+    #timer-alert {
+      display: none;
+      width: 100%;
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      border: 1.5px solid var(--green);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #1b5e20;
+      text-align: center;
+      font-family: var(--font-body);
+      font-weight: 600;
+      animation: pulse-border 1s ease-in-out infinite;
+      position: relative;
+      z-index: 200;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.4); }
+      50%       { box-shadow: 0 0 0 6px rgba(76,175,80,0); }
+    }
+
+    /* ── Main button ── */
+    #add-btn {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      width: 120px;
+      height: 120px;
+      background: var(--blue);
+      box-shadow: 0 6px 14px var(--blue-shadow);
+      transition: transform 0.15s, box-shadow 0.2s;
+      flex-shrink: 0;
+    }
+    #add-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(33,150,243,0.65);
+    }
+    #add-btn:active:not(:disabled) { transform: scale(0.97); }
+    #add-btn:disabled {
+      background: var(--green);
+      box-shadow: 0 6px 14px var(--green-shadow);
+      cursor: default;
+    }
+    #add-btn img {
+      filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.2));
+      width: 80px; height: 80px;
+      pointer-events: none;
+    }
+
+    /* ── Ripple ── */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 70%);
+      animation: ripple-anim 0.5s cubic-bezier(0.4,0,0.2,1) forwards;
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      0%   { transform: scale(0); opacity: 0.65; }
+      50%  { opacity: 0.3; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    /* ── Counter number ── */
+    #counter {
+      font-family: var(--font-num);
+      font-size: 52px;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1;
+      transition: transform 0.12s;
+    }
+    #counter.bump {
+      animation: bump 0.18s ease-out;
+    }
+    @keyframes bump {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    /* ── Goal row ── */
+    .goal-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+    }
+    .goal-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-chip);
+      padding: 6px 10px;
+      border-radius: 40px;
+    }
+    .goal-chip span {
+      font-size: 18px;
+      color: var(--text-mid);
+      font-weight: 500;
+    }
+    .goal-chip input {
+      background: var(--bg-input);
+      border: none;
+      outline: none;
+      border-radius: 30px;
+      font-family: var(--font-num);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--blue);
+      text-align: center;
+      width: 64px;
+      height: 32px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    #reset-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      transition: transform 0.2s;
+    }
+    #reset-btn:hover { transform: scale(1.15) rotate(-20deg); }
+    #reset-btn img { width: 100%; height: 100%; display: block; }
+
+    /* ── Timer button ── */
+    #timer-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      width: 280px;
+      border-radius: 50px;
+      padding: 12px 18px;
+      background: var(--orange);
+      box-shadow: 0 4px 10px var(--orange-shadow);
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    #timer-btn:hover { transform: scale(1.03); }
+    #timer-btn.running {
+      background: var(--red);
+      box-shadow: 0 4px 10px var(--red-shadow);
+    }
+    #timer-btn img.sino { width: 38px; height: 36px; }
+    .stop-icon {
+      width: 24px; height: 24px;
+      background: #fff;
+      border-radius: 8px;
+      display: none;
+    }
+    #timer-btn.running .stop-icon { display: block; }
+    #timer-btn.running .sino { display: none; }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.25);
+      padding: 4px 12px;
+      border-radius: 40px;
+    }
+    .timer-pill input {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-num);
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      width: 62px;
+    }
+    #timer-countdown {
+      font-family: var(--font-num);
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 1.5px;
+      min-width: 72px;
+      text-align: center;
+      display: none;
+    }
+    .timer-pill span.unit {
+      font-size: 20px;
+      font-weight: 500;
+      color: #fff;
+      font-family: var(--font-body);
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      width: 280px;
+      height: 20px;
+      background: var(--bg-chip);
+      border-radius: 40px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      border-radius: 40px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    /* ── Goal reached ── */
+    #goal-msg {
+      display: none;
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* ── number input no spin ── */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  </style>
+</head>
+<body>
+
+  <!-- Language Selector -->
+  <div class="lang-selector-wrapper">
+    <div class="lang-selector" id="lang-selector-btn">
+      <span class="lang-icon">🌐</span>
+      <span class="lang-code" id="current-lang-code">PT</span>
+      <span class="lang-arrow">▼</span>
+    </div>
+    <div class="lang-dropdown" id="lang-dropdown">
+      <div class="lang-option" data-lang="pt_BR">
+        <span class="flag">🇧🇷</span>
+        <span class="lang-name">Português</span>
+        <span class="check">✓</span>
+      </div>
+      <div class="lang-option" data-lang="en">
+        <span class="flag">🇺🇸</span>
+        <span class="lang-name">English</span>
+        <span class="check">✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification permission banner -->
+  <div id="notif-banner">
+    🔔 Clique aqui para ativar as notificações
+  </div>
+
+  <!-- Timer fired alert -->
+  <div id="timer-alert">
+    💧 Hora de beber água! Beba um copo agora! 🥤
+  </div>
+
+  <!-- Main add button -->
+  <button id="add-btn" title="Adicionar copo de água">
+    <img id="btn-icon" src="assets/icon-agua.svg" alt="Água" />
+  </button>
+
+  <!-- Counter -->
+  <div id="counter">0</div>
+
+  <!-- Goal row -->
+  <div class="goal-row">
+    <div class="goal-chip">
+      <span>meta</span>
+      <input type="number" id="goal-input" value="10" min="1" max="999" />
+      <span>garrafa</span>
+    </div>
+    <button id="reset-btn" title="Reiniciar contagem">
+      <img src="assets/icon-reiniciar-novo.svg" alt="Reiniciar" />
+    </button>
+  </div>
+
+  <!-- Timer button -->
+  <button id="timer-btn" title="Lembrete de água">
+    <img class="sino" src="assets/icon-sino.svg" alt="Timer" />
+    <div class="stop-icon"></div>
+    <div class="timer-pill">
+      <input type="number" id="timer-input" value="10" min="1" max="60" />
+      <span id="timer-countdown"></span>
+      <span class="unit" id="timer-unit">min</span>
+    </div>
+  </button>
+
+  <!-- Progress bar -->
+  <div class="progress-wrap">
+    <div id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <!-- Goal reached -->
+  <div id="goal-msg">🎉 Meta atingida! Parabéns!</div>
+
+  <!-- Sound element (fallback when SW can't play audio) -->
+  <audio id="alarm-sound" preload="auto">
+    <!-- Tiny inline wav: 440Hz beep, 0.3s -->
+    <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2tEIjV2kuPTuYE9JkZ2kuDRuIA4JUV0j9/Ntn4zIkFwjNzIsnoyHj1thNW/q3QsGjhlf8mvn20nFzVifry1omggEy5WeKqvlmIaDigxWnGjrZthGiYuVW+ktqFqJiQvTWebtap3PyQoMVBgjbGndlAvJCgwT2GQq6trQi8kJS9OYIynpmk9LCMjK0xeiq+naEMtIiAmSlyHq6dlPS4gHiZJW4anuGU+Kx8cJEhZhKq4ZT0qHBskR1iBqbhnPCsbGiNGWH+ouGg8KRoaIkZYf6i3aD0pGRkiRld+p7dnPSgZGCFGV36mt2c9KBgYIUZXfqe3Zz0oGBchRld+p7dnPSgYFyFGV36nt2c9KBgXIUZXfqe3Zz0oGBchRld+p7dnPSgYFyFGV36nt2c9KBgXIEZXfqe3Zz0oGBcgRld+p7dnPSgYFyBGV36nt2c9KBgXIEZXfqe3Zz0oGBcgRld+p7dnPSgYFyBGV36nt2c9KBgXIEZXfqe3Zz0oGBcgRld+p7dnPSgYFyBGV36nt2c9KBgXIEZXfqe3Zz0oGBcgRld+p7dnPSgYFyBGV36nt2c9KBgXIEZXfqe3Zz0oGBcgRld+p7dnPSgYFyBGV36nt2c9KBgXIEZXfqe3Zz0oGBcgRld+p7dnPSgYFyBGV36nt2c9KBg=" type="audio/wav" />
+  </audio>
+
+  <script src="i18n.js.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

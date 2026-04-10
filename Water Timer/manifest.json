@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Water Timer 💧",
+  "version": "2.2",
+  "description": "Monitore sua ingestão diária de água com alertas e timer inteligente.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Contador de Água"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "permissions": [
+    "alarms",
+    "notifications",
+    "storage"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lembrete-agua@exemplo.com",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"],
+        "collection_enabled": false
+      }
+    }
+  }
+}
